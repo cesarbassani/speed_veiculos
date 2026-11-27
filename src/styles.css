@@ -20,7 +20,7 @@ code { background: #dfe8eb; padding: 1px 5px; border-radius: 4px; }
 .t-ven { --t: var(--ven); --k: var(--ven-k); }
 .t-rep { --t: var(--rep); --k: var(--rep-k); }
 .sv { min-height: 100vh; padding-bottom: 28px; }
-.sv-wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+.sv-wrap { max-width: 1220px; margin: 0 auto; padding: 0 20px; }
 .sv-mt { margin-top: 12px; }
 .sv-mb { margin-bottom: 12px; }
 
