@@ -255,3 +255,20 @@ code { background: #dfe8eb; padding: 1px 5px; border-radius: 4px; }
 }
 /* Texto de apoio legível nos indicadores claros */
 .sv-kpis.lt small { color: var(--mut); }
+/* ===== EGV — link para o cliente e página pública ===== */
+a.sv-btn { display: inline-block; text-decoration: none; }
+.sv-msg { background: #e7f5e1; border: 1px solid #bfddb4; border-radius: 12px 12px 12px 2px; padding: 12px 14px; font-size: 14px; line-height: 1.5; margin: 10px 0; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink); max-width: 520px; }
+.sv-estreito { max-width: 560px; }
+.sv-cli { max-width: 520px; margin: 0 auto; }
+.sv-cli .sv-fs { grid-template-columns: repeat(2, 1fr); }
+.sv-cli .sv-f { grid-column: span 2; }
+.sv-cli .sv-f.m { grid-column: span 1; }
+.sv-cli-topo { text-align: center; margin-bottom: 12px; }
+.sv-cli-topo h1 { font-size: 22px; font-weight: 800; font-style: italic; margin: 0 0 4px; }
+.sv-cli-topo p { margin: 0; color: var(--mut); }
+.sv-aceite { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; color: var(--ink); margin: 0 0 14px; }
+.sv-aceite input { margin-top: 3px; width: 18px; height: 18px; flex: none; }
+.sv-cli form .sv-btn-or { width: 100%; padding: 12px 14px; font-size: 15px; }
+.sv-fim { text-align: center; padding: 26px 16px; color: var(--mut); }
+.sv-fim b { display: block; font-size: 20px; font-style: italic; margin-bottom: 6px; color: var(--ink); }
+.sv-pub .sv-brand { cursor: default; }

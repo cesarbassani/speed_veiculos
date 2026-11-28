@@ -67,3 +67,30 @@ export function resumoEgv(fichas) {
   }
   return out;
 }
+
+// ---- Link para o cliente preencher (sem login) ----
+export const CLIENTE_TEXTO = CAMPOS_TEXTO.filter((k) => !['veiculo', 'placa', 'banco', 'vendedor'].includes(k));
+export const CLIENTE_VALOR = ['salario', 'outras_rendas'];
+export const VALIDADES = [
+  { horas: 24, rotulo: '24 horas' },
+  { horas: 72, rotulo: '72 horas' },
+  { horas: 168, rotulo: '7 dias' },
+];
+
+// Código do link: 32 bytes aleatórios (64 caracteres). No banco fica só o hash.
+export function novoToken() {
+  const b = crypto.getRandomValues(new Uint8Array(32));
+  return Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('');
+}
+export async function sha256Hex(texto) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(texto));
+  return Array.from(new Uint8Array(buf), (x) => x.toString(16).padStart(2, '0')).join('');
+}
+export const quando = (iso) => {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime())
+    ? '—'
+    : d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+};
+export const situacaoConvite = (c) =>
+  c.status === 'Preenchido' ? 'Preenchido' : new Date(c.expira_em).getTime() < Date.now() ? 'Vencido' : 'Aguardando';

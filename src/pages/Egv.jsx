@@ -1,9 +1,10 @@
 import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import { supabase, buscarTudo } from '../supabase';
 import { brl, n2, int, dia, num } from '../lib/format';
-import { EGV_BUCKET, EGV_STATUS, EGV_CLS, DOCS, dataCompleta, resumoEgv } from '../lib/egv';
+import { EGV_BUCKET, EGV_STATUS, EGV_CLS, DOCS, dataCompleta, resumoEgv, quando, situacaoConvite } from '../lib/egv';
 import { Kpi, BotaoConfirmar } from '../ui.jsx';
 import EgvFormulario from './EgvFormulario.jsx';
+import EgvLink from './EgvLink.jsx';
 
 const normalizar = (f) => ({
   ...f,
@@ -16,6 +17,10 @@ const junta = (lista, sep) => lista.filter(Boolean).join(sep);
 
 export default function Egv() {
   const [fichas, setFichas] = useState([]);
+  const [convites, setConvites] = useState([]);
+  const [recebidas, setRecebidas] = useState([]);
+  const [gerandoLink, setGerandoLink] = useState(false);
+  const [recebidaId, setRecebidaId] = useState(null);
   const [estado, setEstado] = useState('carregando'); // carregando | ok | erro
   const [filtro, setFiltro] = useState('');
   const [busca, setBusca] = useState('');
@@ -26,7 +31,14 @@ export default function Egv() {
 
   const carregar = useCallback(async () => {
     try {
-      setFichas((await buscarTudo('egv_fichas', 'data')).map(normalizar));
+      const [f, c, r] = await Promise.all([
+        buscarTudo('egv_fichas', 'data'),
+        buscarTudo('egv_convites', 'criado_em'),
+        buscarTudo('egv_recebidas', 'enviado_em'),
+      ]);
+      setFichas(f.map(normalizar));
+      setConvites(c);
+      setRecebidas(r);
       setEstado('ok');
     } catch (e) {
       console.error(e);
@@ -34,7 +46,8 @@ export default function Egv() {
     }
   }, []);
   useEffect(() => {
-    carregar();
+    // Apaga links vencidos há mais de 30 dias que nunca foram usados e então carrega a tela.
+    supabase.rpc('egv_limpar_vencidos').then(carregar, carregar);
   }, [carregar]);
 
   const res = useMemo(() => resumoEgv(fichas), [fichas]);
@@ -80,15 +93,51 @@ export default function Egv() {
     }
   };
 
+  // Abre a ficha já preenchida com o que o cliente enviou; ela só é criada ao salvar.
+  const conferir = (r) => {
+    setAviso('');
+    setRecebidaId(r.id);
+    setEditando({ ...r.dados, vendedor: r.vendedor });
+    window.scrollTo(0, 0);
+  };
+  const descartar = async (r) => {
+    setErro('');
+    const { error } = await supabase.from('egv_recebidas').delete().eq('id', r.id);
+    if (error) setErro('O envio não foi descartado. Tente de novo.');
+    else carregar();
+  };
+  const cancelarLink = async (c) => {
+    setErro('');
+    const { error } = await supabase.from('egv_convites').delete().eq('id', c.id);
+    if (error) setErro('O link não foi cancelado. Tente de novo.');
+    else carregar();
+  };
+
+  if (gerandoLink) {
+    return (
+      <EgvLink
+        voltar={() => {
+          setGerandoLink(false);
+          carregar();
+        }}
+      />
+    );
+  }
+
   if (editando) {
     return (
       <EgvFormulario
-        key={editando.id ?? 'nova'}
+        key={editando.id ?? recebidaId ?? 'nova'}
         inicial={editando}
-        cancelar={() => setEditando(null)}
+        recebidaId={recebidaId}
+        cancelar={() => {
+          setEditando(null);
+          setRecebidaId(null);
+        }}
         aoSalvar={async (texto) => {
           await carregar();
           setEditando(null);
+          setRecebidaId(null);
           setFiltro('');
           setAviso(texto);
           window.scrollTo(0, 0);
@@ -107,15 +156,108 @@ export default function Egv() {
             <b>{int(res['Em andamento'].fichas)}</b> em andamento.
           </p>
         </div>
-        <button type="button" className="sv-btn sv-btn-or" onClick={() => { setAviso(''); setEditando({}); }}>
-          + Nova ficha
-        </button>
+        <div className="sv-acts">
+          <button type="button" className="sv-btn sv-btn-o" onClick={() => { setAviso(''); setGerandoLink(true); }}>
+            Gerar link para o cliente
+          </button>
+          <button type="button" className="sv-btn sv-btn-or" onClick={() => { setAviso(''); setRecebidaId(null); setEditando({}); }}>
+            + Nova ficha
+          </button>
+        </div>
       </div>
       {aviso && <p className="sv-note ok">{aviso}</p>}
       {erro && <p className="sv-note bad">{erro}</p>}
       {estado === 'erro' && (
         <p className="sv-note bad">Não foi possível carregar as fichas. Confira se o arquivo supabase/egv.sql foi aplicado.</p>
       )}
+
+      <div className="sv-grid2 eq sv-mb" style={{ marginTop: 0 }}>
+        <div className="sv-card">
+          <div className="sv-card-h">
+            <h3>Recebidas do cliente · {int(recebidas.length)} aguardando conferência</h3>
+          </div>
+          <div className="sv-scroll">
+            <table className="sv-tb">
+              <thead>
+                <tr>
+                  <th>Enviado em</th>
+                  <th>Cliente</th>
+                  <th>Celular</th>
+                  <th />
+                </tr>
+              </thead>
+              <tbody>
+                {recebidas.map((r) => (
+                  <tr key={r.id}>
+                    <td>{quando(r.enviado_em)}</td>
+                    <td>
+                      <b>{r.dados?.nome || r.cliente_convite || '—'}</b>
+                      <small>{r.dados?.cpf}</small>
+                    </td>
+                    <td>{r.dados?.celular || '—'}</td>
+                    <td className="sv-acoes">
+                      <button type="button" className="sv-link" onClick={() => conferir(r)}>
+                        Conferir
+                      </button>
+                      <BotaoConfirmar className="sv-link" rotulo="Descartar" confirmar="Confirmar descarte" onConfirm={() => descartar(r)} />
+                    </td>
+                  </tr>
+                ))}
+                {!recebidas.length && (
+                  <tr>
+                    <td colSpan={4} className="sv-empty">Nenhum envio aguardando conferência.</td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div className="sv-card">
+          <div className="sv-card-h">
+            <h3>Links gerados</h3>
+          </div>
+          <div className="sv-scroll">
+            <table className="sv-tb">
+              <thead>
+                <tr>
+                  <th>Gerado em</th>
+                  <th>Cliente</th>
+                  <th>Situação</th>
+                  <th />
+                </tr>
+              </thead>
+              <tbody>
+                {convites.map((c) => {
+                  const sit = situacaoConvite(c);
+                  return (
+                    <tr key={c.id}>
+                      <td>{quando(c.criado_em)}</td>
+                      <td>
+                        <b>{c.cliente}</b>
+                        <small>{c.celular}</small>
+                      </td>
+                      <td>
+                        <span className={`sv-st ${sit === 'Preenchido' ? 's-acertado' : sit === 'Vencido' ? 's-pendente' : 's-parcial'}`}>{sit}</span>
+                        {sit === 'Aguardando' && <small>vale até {quando(c.expira_em)}</small>}
+                      </td>
+                      <td className="sv-acoes">
+                        {sit !== 'Preenchido' && (
+                          <BotaoConfirmar className="sv-link" rotulo={sit === 'Vencido' ? 'Remover' : 'Cancelar link'} confirmar="Confirmar" onConfirm={() => cancelarLink(c)} />
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+                {!convites.length && (
+                  <tr>
+                    <td colSpan={4} className="sv-empty">Nenhum link gerado ainda.</td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
 
       <div className="sv-kpis lt">
         <Kpi rotulo="Em andamento" valor={int(res['Em andamento'].fichas)} sub={`Solicitado: ${brl(res['Em andamento'].solicitado)}`} />

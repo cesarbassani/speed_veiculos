@@ -13,7 +13,8 @@ const MASCARAS = {
 const novoId = () =>
   crypto.randomUUID ? crypto.randomUUID() : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, (c) => (c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (c / 4)))).toString(16));
 
-export default function EgvFormulario({ inicial, aoSalvar, cancelar }) {
+// recebidaId: quando a ficha nasce de um envio do cliente, o envio sai da fila ao salvar.
+export default function EgvFormulario({ inicial, recebidaId, aoSalvar, cancelar }) {
   const edicao = Boolean(inicial?.id);
   const [f, setF] = useState(() => {
     const o = { data: inicial?.data ?? hoje(), status: inicial?.status ?? 'Em andamento' };
@@ -90,6 +91,7 @@ export default function EgvFormulario({ inicial, aoSalvar, cancelar }) {
 
       // 3. Só depois de gravar, apaga os arquivos que foram substituídos.
       if (antigos.length) await supabase.storage.from(EGV_BUCKET).remove(antigos);
+      if (recebidaId) await supabase.from('egv_recebidas').delete().eq('id', recebidaId);
       aoSalvar(edicao ? 'Ficha atualizada.' : 'Ficha salva.');
     } catch (err) {
       console.error(err);
@@ -109,6 +111,12 @@ export default function EgvFormulario({ inicial, aoSalvar, cancelar }) {
         </div>
       </div>
       {erro && <p className="sv-note bad">{erro}</p>}
+      {recebidaId && (
+        <p className="sv-note ok">
+          Dados enviados pelo cliente. Confira, corrija o que for preciso, complete "Veículo e proposta" e salve para
+          criar a ficha.
+        </p>
+      )}
       <form className="sv-form t-egv" onSubmit={salvar}>
         <div className="sv-card">
           <div className="sv-fs">
