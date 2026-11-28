@@ -204,8 +204,34 @@ code { background: #dfe8eb; padding: 1px 5px; border-radius: 4px; }
   .sv-kpi b { font-size: 18px; }
 }
 @media print {
+  @page { size: A4 portrait; margin: 8mm; }
   body { background: #fff; }
+  .sv { min-height: 0; padding-bottom: 0; }
+  .sv-wrap { max-width: none; padding: 0; }
   .sv-nav, .sv-top-in > .sv-btn, .sv-sair, .sv-bar, .sv-per, .sv-foot { display: none !important; }
-  .sv-top, .sv-kpis, .sv-chip, .sv-tile { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .sv-main { padding-top: 44px; }
+  .sv-top, .sv-kpis, .sv-chip, .sv-tile, .sv-tb tfoot td, .sv-tot tbody tr:last-child td { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+  /* Topo compacto */
+  .sv-top-in { height: 46px; padding: 0 10px; flex-wrap: nowrap; }
+  .sv-logo { width: 38px; height: 38px; margin-bottom: 0; box-shadow: none; }
+  .sv-brand b { font-size: 15px; }
+  .sv-main { padding-top: 10px; }
+  .sv-head { margin-bottom: 8px; }
+  .sv-h1 { font-size: 20px; }
+
+  /* Mantém o desenho de tela larga mesmo no papel estreito */
+  .sv-kpis { grid-template-columns: repeat(5, 1fr); }
+  .sv-kpi { padding: 8px 8px 8px 12px; }
+  .sv-kpi b { font-size: 14px; }
+  .sv-kpi span { font-size: 10px; }
+  .sv-grid2, .sv-grid2.eq { grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .sv-mt { margin-top: 8px; }
+  .sv-card { padding: 8px 10px; break-inside: avoid; }
+  .sv-card h3 { font-size: 13px; }
+  .sv-scroll { overflow: visible; }
+  .sv-tb { font-size: 11px; }
+  .sv-tb th { position: static; font-size: 9px; padding: 3px 5px; }
+  .sv-tb td { padding: 3px 5px; }
+  .sv-chip { font-size: 10px; padding: 1px 6px; }
+  .sv-chk div { padding: 4px 0; font-size: 11px; }
 }
