@@ -204,34 +204,10 @@ code { background: #dfe8eb; padding: 1px 5px; border-radius: 4px; }
   .sv-kpi b { font-size: 18px; }
 }
 @media print {
-  /* 1. Aumentar levemente a margem lateral e forçar box-sizing */
-  @page { 
-    size: A4 portrait; 
-    margin: 10mm 12mm; /* Aumentado de 8mm para dar respiro nas bordas */
-  }
-
-  /* 2. Garantir que paddings não estourem a largura */
-  *, *::before, *::after {
-    box-sizing: border-box !important;
-  }
-
-  body { 
-    background: #fff; 
-    width: 100%;
-    max-width: 100%;
-    overflow-x: hidden; /* Evita rolagem horizontal e cortes */
-  }
-  
+  @page { size: A4 portrait; margin: 10mm; }
+  body { background: #fff; }
   .sv { min-height: 0; padding-bottom: 0; }
-  
-  /* 3. Forçar containers principais a respeitarem a largura da página */
-  .sv-wrap { 
-    max-width: 100% !important; 
-    width: 100% !important;
-    padding: 0; 
-    overflow: hidden;
-  }
-
+  .sv-wrap { max-width: none; padding: 0 6px; }
   .sv-nav, .sv-top-in > .sv-btn, .sv-sair, .sv-bar, .sv-per, .sv-foot { display: none !important; }
   .sv-top, .sv-kpis, .sv-chip, .sv-tile, .sv-tb tfoot td, .sv-tot tbody tr:last-child td { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 
@@ -239,68 +215,23 @@ code { background: #dfe8eb; padding: 1px 5px; border-radius: 4px; }
   .sv-top-in { height: 46px; padding: 0 10px; flex-wrap: nowrap; }
   .sv-logo { width: 38px; height: 38px; margin-bottom: 0; box-shadow: none; }
   .sv-brand b { font-size: 15px; }
-  .sv-main { padding-top: 10px; width: 100%; max-width: 100%; }
+  .sv-main { padding-top: 10px; }
   .sv-head { margin-bottom: 8px; }
   .sv-h1 { font-size: 20px; }
 
-  /* Grids: impedir que os itens forcem a expansão do container */
-  .sv-kpis { 
-    grid-template-columns: repeat(5, 1fr); 
-    width: 100%;
-  }
-  .sv-kpi { 
-    padding: 8px 8px 8px 12px; 
-    min-width: 0; /* Crucial para grid/flex no print */
-  }
-  .sv-kpi b { font-size: 14px; word-break: break-word; }
+  /* Mantém o desenho de tela larga mesmo no papel estreito */
+  .sv-kpis { grid-template-columns: repeat(5, 1fr); }
+  .sv-kpi { padding: 8px 8px 8px 12px; }
+  .sv-kpi b { font-size: 14px; }
   .sv-kpi span { font-size: 10px; }
-  
-  .sv-grid2, .sv-grid2.eq { 
-    grid-template-columns: 1fr 1fr; 
-    gap: 8px; 
-    margin-top: 8px; 
-    width: 100%;
-  }
-  .sv-grid2 > * {
-    min-width: 0; /* Impede que tabelas dentro do grid estourem a tela */
-  }
-
+  .sv-grid2, .sv-grid2.eq { grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
   .sv-mt { margin-top: 8px; }
-  
-  .sv-card { 
-    padding: 8px 10px; 
-    break-inside: avoid; 
-    width: 100%;
-    max-width: 100%;
-    overflow: hidden;
-  }
+  .sv-card { padding: 8px 10px; break-inside: avoid; }
   .sv-card h3 { font-size: 13px; }
   .sv-scroll { overflow: visible; }
-
-  /* 4. Correção específica para Tabelas */
-  .sv-tb { 
-    font-size: 11px; 
-    width: 100% !important; 
-    max-width: 100%;
-    table-layout: fixed; /* Força a tabela a respeitar a largura do container */
-  }
-  .sv-tb th { 
-    position: static; 
-    font-size: 9px; 
-    padding: 3px 5px; 
-    text-align: right; /* Mantém o alinhamento visual */
-  }
-  .sv-tb td { 
-    padding: 3px 5px; 
-    word-wrap: break-word; /* Quebra palavras longas em vez de estourar a célula */
-    overflow-wrap: break-word;
-  }
-  
-  /* Se a primeira coluna precisar de alinhamento à esquerda */
-  .sv-tb th:first-child, .sv-tb td:first-child {
-    text-align: left;
-  }
-
+  .sv-tb { font-size: 11px; }
+  .sv-tb th { position: static; font-size: 9px; padding: 3px 5px; }
+  .sv-tb td { padding: 3px 5px; }
   .sv-chip { font-size: 10px; padding: 1px 6px; }
   .sv-chk div { padding: 4px 0; font-size: 11px; }
 }
