@@ -7,10 +7,12 @@ import Lancamentos from './pages/Lancamentos.jsx';
 import Formulario from './pages/Formulario.jsx';
 import Relatorios from './pages/Relatorios.jsx';
 import Importacao from './pages/Importacao.jsx';
+import Egv from './pages/Egv.jsx';
 
 const ABAS = [
   ['inicio', 'Visão geral'],
   ['lancamentos', 'Lançamentos'],
+  ['egv', 'EGV'],
   ['relatorios', 'Relatórios'],
   ['importacao', 'Importação'],
 ];
@@ -192,6 +194,7 @@ function Painel({ email }) {
                 {...comum}
               />
             )}
+            {tela === 'egv' && <Egv />}
             {tela === 'relatorios' && <Relatorios linhas={doPeriodo} {...comum} />}
             {tela === 'importacao' && (
               <Importacao

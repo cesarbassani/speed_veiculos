@@ -235,3 +235,23 @@ code { background: #dfe8eb; padding: 1px 5px; border-radius: 4px; }
   .sv-chip { font-size: 10px; padding: 1px 6px; }
   .sv-chk div { padding: 4px 0; font-size: 11px; }
 }
+/* ===== EGV — Empréstimo com garantia de veículo ===== */
+.t-egv { --t: #d9dce1; --k: #3c454b; }
+.s-neg { color: #fff; background: #2e6b3a; padding: 2px 9px; border-radius: 999px; }
+.s-neg::before { background: #fff; }
+.sv-doc { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; margin: 1px 4px 1px 0; background: #e6ecef; color: var(--mut); white-space: nowrap; }
+.sv-doc.ok { background: #ddefd9; color: #24552f; }
+.sv-egv-g { margin-bottom: 10px; }
+.sv-egv-g h5 { margin: 0 0 6px; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--slate); padding-bottom: 4px; border-bottom: 1px solid var(--line); }
+.sv-det .sv-egv-g dl { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin: 0; }
+.sv-acts label { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; color: var(--mut); }
+.sv-acts .sv-in { width: auto; }
+.sv-file { grid-column: span 3; border: 2px dashed #b3c1c7; border-radius: 10px; padding: 10px 12px; background: #f7fafb; }
+.sv-f.sv-file input { border: 0; padding: 4px 0; background: none; }
+.sv-file small { font-weight: 400; }
+.sv-hint { grid-column: 1 / -1; margin: 0; font-size: 12px; color: var(--mut); }
+@media (max-width: 860px) {
+  .sv-f.sv-file { grid-column: span 2; }
+}
+/* Texto de apoio legível nos indicadores claros */
+.sv-kpis.lt small { color: var(--mut); }
