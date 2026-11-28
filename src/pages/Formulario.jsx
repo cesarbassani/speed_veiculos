@@ -7,6 +7,7 @@ const campo = (v) => (v == null ? '' : String(v));
 
 export default function Formulario({ inicial, sugestoes, aoSalvar, cancelar }) {
   const edicao = Boolean(inicial?.id);
+  const veiculoId = edicao ? null : inicial?.veiculo_id ?? null;
   const [f, setF] = useState(() => ({
     tipo: inicial?.tipo ?? 'venda',
     data: inicial?.data ?? hoje(),
@@ -79,14 +80,24 @@ export default function Formulario({ inicial, sugestoes, aoSalvar, cancelar }) {
     };
     const { error } = edicao
       ? await supabase.from('lancamentos').update(linha).eq('id', inicial.id)
-      : await supabase.from('lancamentos').insert({ ...linha, origem: 'manual' });
+      : await supabase.from('lancamentos').insert({ ...linha, origem: 'manual', veiculo_id: veiculoId });
     setSalvando(false);
     if (error) {
       console.error(error);
       setErro('O lançamento não foi salvo. Confira os campos e tente de novo.');
       return;
     }
-    aoSalvar(f.data.slice(0, 7), edicao ? 'Lançamento atualizado.' : 'Lançamento salvo.');
+    let texto = edicao ? 'Lançamento atualizado.' : 'Lançamento salvo.';
+    if (veiculoId) {
+      const { error: erroVeiculo } = await supabase
+        .from('veiculos')
+        .update({ situacao: 'Vendido', vendido_em: f.data })
+        .eq('id', veiculoId);
+      texto = erroVeiculo
+        ? 'Lançamento salvo, mas o veículo não foi marcado como vendido. Altere a situação na aba Veículos.'
+        : 'Lançamento salvo e veículo marcado como vendido.';
+    }
+    aoSalvar(f.data.slice(0, 7), texto);
   };
 
   return (
@@ -98,6 +109,11 @@ export default function Formulario({ inicial, sugestoes, aoSalvar, cancelar }) {
         </div>
       </div>
       {erro && <p className="sv-note bad">{erro}</p>}
+      {veiculoId && (
+        <p className="sv-note ok">
+          Venda de um veículo do cadastro: os dados já vieram preenchidos. Ao salvar, o veículo passa para "Vendido".
+        </p>
+      )}
       <form className={`sv-form ${TIPOS[f.tipo].cls}`} onSubmit={salvar}>
         <div className="sv-card">
           <div className="sv-fs">

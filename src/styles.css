@@ -272,3 +272,24 @@ a.sv-btn { display: inline-block; text-decoration: none; }
 .sv-fim { text-align: center; padding: 26px 16px; color: var(--mut); }
 .sv-fim b { display: block; font-size: 20px; font-style: italic; margin-bottom: 6px; color: var(--ink); }
 .sv-pub .sv-brand { cursor: default; }
+/* ===== Veículos — estoque e consignados ===== */
+.t-pat { --t: #2f3a40; --k: #fff; }
+.t-cli { --t: #ff6420; --k: #1a1205; }
+.s-vend { color: #fff; background: var(--slate); padding: 2px 9px; border-radius: 999px; }
+.s-vend::before { background: #fff; }
+.sv-grp td { background: var(--fin); color: var(--ink); font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; font-size: 11px; padding: 5px 8px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.sv-in.sv-auto { width: auto; }
+/* Menu com seis abas: a marca não quebra linha e as abas ficam um pouco mais juntas */
+.sv-brand { flex: none; }
+.sv-brand b, .sv-brand small { white-space: nowrap; }
+.sv-tab { padding: 0 10px; }
+.sv-top-in { gap: 12px; }
+@media (max-width: 1080px) {
+  /* Telas estreitas: o menu desce para uma segunda linha, como já acontece no celular */
+  .sv-top-in { flex-wrap: wrap; height: auto; padding-top: 8px; gap: 6px 12px; }
+  .sv-top-in > .sv-btn { margin-left: auto; }
+  .sv-nav { order: 3; width: 100%; margin-left: 0; overflow-x: auto; }
+  .sv-tab { padding: 10px 12px; }
+  .sv-logo { width: 54px; height: 54px; margin-bottom: 0; box-shadow: none; }
+  .sv-main { padding-top: 16px; }
+}

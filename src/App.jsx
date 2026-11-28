@@ -8,11 +8,14 @@ import Formulario from './pages/Formulario.jsx';
 import Relatorios from './pages/Relatorios.jsx';
 import Importacao from './pages/Importacao.jsx';
 import Egv from './pages/Egv.jsx';
+import Veiculos from './pages/Veiculos.jsx';
+import { nomeVeiculo } from './lib/veiculos';
 
 const ABAS = [
   ['inicio', 'Visão geral'],
   ['lancamentos', 'Lançamentos'],
   ['egv', 'EGV'],
+  ['veiculos', 'Veículos'],
   ['relatorios', 'Relatórios'],
   ['importacao', 'Importação'],
 ];
@@ -122,6 +125,10 @@ function Painel({ email }) {
     setEditando({ tipo: t || 'venda' });
     ir('formulario');
   };
+  const venderVeiculo = (v) => {
+    setEditando({ tipo: 'venda', veiculo: nomeVeiculo(v), placa: v.placa, proprietario: v.dono, valor: v.valor, veiculo_id: v.id });
+    ir('formulario');
+  };
   const editar = (r) => {
     setEditando(r);
     ir('formulario');
@@ -195,6 +202,7 @@ function Painel({ email }) {
               />
             )}
             {tela === 'egv' && <Egv />}
+            {tela === 'veiculos' && <Veiculos vender={venderVeiculo} />}
             {tela === 'relatorios' && <Relatorios linhas={doPeriodo} {...comum} />}
             {tela === 'importacao' && (
               <Importacao
@@ -206,7 +214,7 @@ function Painel({ email }) {
             )}
             {tela === 'formulario' && (
               <Formulario
-                key={editando?.id ?? `novo-${editando?.tipo}`}
+                key={editando?.id ?? `novo-${editando?.tipo}-${editando?.veiculo_id ?? ''}`}
                 inicial={editando}
                 sugestoes={linhas}
                 aoSalvar={aoSalvar}
