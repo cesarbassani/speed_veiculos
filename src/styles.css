@@ -293,3 +293,24 @@ a.sv-btn { display: inline-block; text-decoration: none; }
   .sv-logo { width: 54px; height: 54px; margin-bottom: 0; box-shadow: none; }
   .sv-main { padding-top: 16px; }
 }
+/* ===== Ficha EGV para impressão ===== */
+.sv-ficha-print { display: none; }
+@media print {
+  /* Com a ficha em impressão, some tudo da tela do EGV e fica só a ficha (o topo com a marca continua). */
+  body.print-ficha .sv-main section > *:not(.sv-ficha-print) { display: none !important; }
+  body.print-ficha .sv-ficha-print { display: block; color: #1d2529; }
+  .sv-fp-topo { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; border-bottom: 2px solid #2f3a40; padding-bottom: 6px; margin-bottom: 10px; }
+  .sv-fp-topo h1 { margin: 0; font-size: 20px; font-weight: 800; font-style: italic; }
+  .sv-fp-topo p { margin: 2px 0 0; font-size: 11px; color: #5c6970; }
+  .sv-fp-sit { text-align: right; font-size: 11px; color: #5c6970; }
+  .sv-fp-sit b { display: block; font-size: 13px; color: #1d2529; }
+  .sv-fp-bloco { margin-bottom: 10px; break-inside: avoid; }
+  .sv-fp-bloco h2 { margin: 0 0 5px; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; background: #eaf2f4; border-left: 4px solid #ff6420; padding: 4px 8px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .sv-fp-bloco dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px 14px; margin: 0; padding: 0 8px; }
+  .sv-fp-bloco dl > div { border-bottom: 1px solid #d3dde1; padding-bottom: 2px; min-width: 0; }
+  .sv-fp-bloco dl > div.largo { grid-column: span 2; }
+  .sv-fp-bloco dt { font-size: 8px; text-transform: uppercase; letter-spacing: 0.06em; color: #5c6970; font-weight: 700; }
+  .sv-fp-bloco dd { margin: 0; font-size: 12px; font-weight: 600; overflow-wrap: anywhere; min-height: 15px; }
+  .sv-fp-assina { display: grid; grid-template-columns: 3fr 2fr; gap: 28px; margin-top: 34px; font-size: 10px; color: #5c6970; text-align: center; break-inside: avoid; }
+  .sv-fp-assina span { display: block; border-top: 1px solid #1d2529; margin-bottom: 4px; }
+}

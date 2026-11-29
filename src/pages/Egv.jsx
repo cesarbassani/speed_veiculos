@@ -5,6 +5,7 @@ import { EGV_BUCKET, EGV_STATUS, EGV_CLS, DOCS, dataCompleta, resumoEgv, quando,
 import { Kpi, BotaoConfirmar } from '../ui.jsx';
 import EgvFormulario from './EgvFormulario.jsx';
 import EgvLink from './EgvLink.jsx';
+import EgvFichaImpressa from './EgvFichaImpressa.jsx';
 
 const normalizar = (f) => ({
   ...f,
@@ -21,6 +22,7 @@ export default function Egv() {
   const [recebidas, setRecebidas] = useState([]);
   const [gerandoLink, setGerandoLink] = useState(false);
   const [recebidaId, setRecebidaId] = useState(null);
+  const [imprimindo, setImprimindo] = useState(null); // ficha que está indo para a impressora
   const [estado, setEstado] = useState('carregando'); // carregando | ok | erro
   const [filtro, setFiltro] = useState('');
   const [busca, setBusca] = useState('');
@@ -49,6 +51,24 @@ export default function Egv() {
     // Apaga links vencidos há mais de 30 dias que nunca foram usados e então carrega a tela.
     supabase.rpc('egv_limpar_vencidos').then(carregar, carregar);
   }, [carregar]);
+
+  // Imprimir / PDF de uma ficha: marca a página para o CSS de impressão mostrar só a ficha,
+  // abre a janela de impressão e desfaz tudo quando ela fecha.
+  useEffect(() => {
+    if (!imprimindo) return undefined;
+    const fim = () => {
+      document.body.classList.remove('print-ficha');
+      setImprimindo(null);
+    };
+    document.body.classList.add('print-ficha');
+    window.addEventListener('afterprint', fim);
+    const t = setTimeout(() => window.print(), 50);
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener('afterprint', fim);
+      document.body.classList.remove('print-ficha');
+    };
+  }, [imprimindo]);
 
   const res = useMemo(() => resumoEgv(fichas), [fichas]);
   const visiveis = useMemo(() => {
@@ -165,6 +185,7 @@ export default function Egv() {
           </button>
         </div>
       </div>
+      {imprimindo && <EgvFichaImpressa ficha={imprimindo} />}
       {aviso && <p className="sv-note ok">{aviso}</p>}
       {erro && <p className="sv-note bad">{erro}</p>}
       {estado === 'erro' && (
@@ -381,6 +402,9 @@ export default function Egv() {
                           </label>
                           <button type="button" className="sv-btn sv-btn-o" onClick={() => { setAviso(''); setEditando(f); }}>
                             Editar ficha
+                          </button>
+                          <button type="button" className="sv-btn sv-btn-o" onClick={() => setImprimindo(f)}>
+                            Imprimir / PDF
                           </button>
                           <BotaoConfirmar rotulo="Excluir" confirmar="Confirmar: apagar ficha e documentos" onConfirm={() => excluir(f)} />
                           {f.vendedor && <small>Vendedor: {f.vendedor}</small>}
