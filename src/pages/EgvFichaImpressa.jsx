@@ -81,17 +81,6 @@ export default function EgvFichaImpressa({ ficha: f }) {
       ]} />
 
       <Bloco titulo="Documentos" pares={DOCS.map((d) => [d.rotulo, f[`${d.chave}_path`] ? 'Enviado' : 'Não enviado'])} />
-
-      <div className="sv-fp-assina">
-        <div>
-          <span />
-          Assinatura do cliente
-        </div>
-        <div>
-          <span />
-          Local e data
-        </div>
-      </div>
     </div>
   );
 }
