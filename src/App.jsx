@@ -10,6 +10,7 @@ import Importacao from './pages/Importacao.jsx';
 import Egv from './pages/Egv.jsx';
 import Veiculos from './pages/Veiculos.jsx';
 import { nomeVeiculo } from './lib/veiculos';
+import NovaSenha, { LinkInvalido, veioDeRecuperacao, linkInvalido } from './pages/NovaSenha.jsx';
 
 const ABAS = [
   ['inicio', 'Visão geral'],
@@ -31,11 +32,16 @@ const normalizar = (r) => ({
 
 export default function App() {
   const [sessao, setSessao] = useState(undefined);
+  const [recuperando, setRecuperando] = useState(veioDeRecuperacao);
+  const [avisoLink, setAvisoLink] = useState(linkInvalido);
 
   useEffect(() => {
     if (!configurado) return undefined;
     supabase.auth.getSession().then(({ data }) => setSessao(data.session));
-    const { data } = supabase.auth.onAuthStateChange((_evento, s) => setSessao(s));
+    const { data } = supabase.auth.onAuthStateChange((evento, s) => {
+      if (evento === 'PASSWORD_RECOVERY') setRecuperando(true);
+      setSessao(s);
+    });
     return () => data.subscription.unsubscribe();
   }, []);
 
@@ -53,7 +59,9 @@ export default function App() {
     );
   }
   if (sessao === undefined) return <div className="sv-login" aria-busy="true" />;
+  if (!sessao && avisoLink) return <LinkInvalido irParaLogin={() => setAvisoLink(false)} />;
   if (!sessao) return <Login />;
+  if (recuperando) return <NovaSenha email={sessao.user.email} aoConcluir={() => setRecuperando(false)} />;
   return <Protegido key={sessao.user.id} email={sessao.user.email} />;
 }
 
